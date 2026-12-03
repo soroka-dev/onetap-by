@@ -8,7 +8,8 @@
   <link rel="canonical" href="https://onetap.by/privacy.html">
   <link rel="icon" type="image/png" href="./assets/onetap-favicon.png?v=20261119-2">
   <link rel="apple-touch-icon" href="./assets/onetap-favicon.png?v=20261119-2">
-  <link rel="stylesheet" href="./styles.css?v=20261120-footer">
+  <link rel="stylesheet" href="./styles.css?v=20261203-analytics">
+  <script type="module" src="./analytics.js"></script>
   <title>Политика конфиденциальности — OneTap.by</title>
 </head>
 <body class="legal-page">
@@ -22,7 +23,7 @@
     <p class="eyebrow"><span></span> Документы OneTap</p>
     <h1>Политика конфиденциальности</h1>
     <p class="legal-intro">Здесь рассказываем, какие данные получает команда OneTap.by, когда вы оставляете заявку на NFC-стикеры, и что происходит с ними дальше.</p>
-    <p class="legal-updated">Обновлено 20 ноября 2026 года</p>
+    <p class="legal-updated">Обновлено 3 декабря 2026 года</p>
 
     <section class="legal-section" aria-labelledby="privacy-data">
       <span class="legal-number" aria-hidden="true">01</span>
@@ -64,7 +65,9 @@
       <span class="legal-number" aria-hidden="true">05</span>
       <div>
         <h2 id="privacy-cookies">Cookie и аналитика</h2>
-        <p>На страницах OneTap.by нет рекламных счётчиков и собственных cookie для отслеживания посетителей. Технические данные соединения могут обрабатываться сервисами размещения и защиты сайта.</p>
+        <p>С вашего согласия мы используем Яндекс Метрику, чтобы считать посещения, узнавать источники переходов и понимать, как посетители пользуются сайтом. Сервис получает адреса просмотренных страниц, сведения об устройстве и браузере, IP-адрес, идентификатор браузера и сведения о взаимодействиях со страницей. Запись визитов отключена. Телефон, имя пользователя в Telegram и другие значения из полей заявки передаются по маршруту, описанному в разделе «Кто получает заявку».</p>
+        <p>Сведения о посещениях могут передаваться ООО «Яндекс» и обрабатываться в России. Яндекс Метрика использует cookie и локальное хранилище браузера. Например, cookie <code>_ym_metrika_enabled</code> хранится 60 минут, <code>_ym_isad</code> — 20 часов, а <code>_ym_uid</code> — 1 год. Подробнее в <a href="https://yandex.ru/support/metrica/ru/general/cookie-usage.html">списке файлов Яндекс Метрики</a> и <a href="https://yandex.ru/legal/confidential/ru/">политике конфиденциальности Яндекса</a>.</p>
+        <p>Вы можете разрешить или отклонить аналитику, а затем изменить выбор через «Настройки cookie» внизу любой страницы. Сайт запоминает выбор в вашем браузере до изменения или очистки данных. После отказа сбор статистики прекращается. Открывать сайт и отправлять заявки можно при любом выборе.</p>
       </div>
     </section>
 
@@ -80,9 +83,10 @@
 
   <footer class="footer legal-footer">
     <a class="logo" href="./">onetap<span>.by</span></a>
-    <nav class="footer-legal" aria-label="Документы сайта">
+    <nav class="footer-legal" aria-label="Документы и настройки сайта">
       <a href="./privacy.html" aria-current="page">Политика конфиденциальности</a>
       <a href="./terms.html">Условия использования</a>
+      <button type="button" class="cookie-settings" data-cookie-settings aria-controls="cookie-notice" hidden>Настройки cookie</button>
     </nav>
     <a class="footer-order" href="./#order">Оставить заявку</a>
     <div class="developer-credit">
