@@ -6,7 +6,7 @@ const settingsButton = document.querySelector("[data-cookie-settings]");
 document.body.insertAdjacentHTML("beforeend", `
   <section class="cookie-notice" id="cookie-notice" aria-labelledby="cookie-title" hidden>
     <h2 id="cookie-title">Аналитические cookie</h2>
-    <p>Яндекс Метрика помогает нам считать посещения и источники переходов. Если вы разрешите аналитику, данные о посещении могут передаваться Яндексу в Россию. <a href="./privacy.html#privacy-cookies">Подробнее об аналитике</a></p>
+    <p>С вашего согласия Яндекс Метрика использует cookie. Данные о посещении могут передаваться в Россию. <a href="./privacy.html#privacy-cookies">Подробнее об аналитике</a></p>
     <div class="cookie-actions">
       <button type="button" class="button" data-analytics-choice="allow">Разрешить аналитику</button>
       <button type="button" class="button" data-analytics-choice="deny">Отклонить</button>
@@ -121,3 +121,7 @@ window.addEventListener("pageshow", (event) => {
 
 syncCounter();
 showNotice(choice !== "allow" && choice !== "deny");
+
+window.addEventListener("onetap:accepted", () => {
+  if (counterActive && choice === "allow") window.ym(counterId, "reachGoal", "onetap_lead_ok");
+});

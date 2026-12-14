@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0b0a">
   <link rel="icon" type="image/png" sizes="800x800" href="/assets/onetap-favicon.png">
   <link rel="apple-touch-icon" href="./assets/onetap-favicon.png?v=20261119-2">
@@ -19,179 +19,103 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="lead-endpoint" content="https://onetap-leads-bot.soroka-development.workers.dev/api/lead">
   <title>OneTap.by — NFC-стикеры для вашего бизнеса</title>
-  <link rel="preload" href="./assets/hero.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./styles.css?v=20261203-analytics">
-  <script type="module" src="./analytics.js"></script>
-  <script src="./script.js?v=20261119-responsive-header" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=14spin" media="all">
+  <script type="module" src="./analytics.js?v=14"></script>
+  <script src="./order.js?v=14" defer></script>
+  <script defer src="./sticker.js?v=14spin"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
-  <header class="header" data-header>
-    <a class="logo" href="#top" aria-label="OneTap.by — на главную">onetap<span>.by</span></a>
-    <nav class="nav" id="site-nav" aria-label="Основная навигация" data-nav>
-      <a href="#solutions">Решения</a>
-      <a href="#how">Как это работает</a>
-      <a class="nav-cta" href="#order">Оставить заявку</a>
-    </nav>
-    <a class="header-mobile-cta" href="#order">Отправить заявку</a>
-  </header>
-
+  <header class="mast"><div class="wrap bar">
+    <a class="logo" href="#top" aria-label="OneTap.by — на главную"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke-width="3"><path d="M3 9q2 3 0 6M9 6q4 6 0 12M15 3q6 9 0 18"/></g></svg>onetap<span>.by</span></a>
+    <nav aria-label="Основная навигация"><a href="#solutions">Стикеры</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
+    <a class="outline" href="#order">Оставить заявку <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </div></header>
   <main id="main">
-    <section class="hero" id="top">
-      <img class="hero-image" src="./assets/hero.jpg" alt="Смартфон касается чёрного NFC-стикера OneTap.by" width="1536" height="1024" fetchpriority="high">
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-content">
-        <p class="eyebrow"><span></span> Производство NFC-стикеров</p>
-        <h1>NFC-стикеры<br>для вашего бизнеса</h1>
-        <p class="hero-copy">Отзывы, меню, сайт и Wi-Fi — одно касание вместо лишних действий</p>
-        <a class="button button-primary" href="#order">
-          Обсудить заказ
-          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
+    <section class="intro" id="top">
+      <div class="wrap stage">
+        <div class="pitch">
+          <div class="kicker">Стикеры под ваш бренд</div>
+          <h1>NFC-стикеры<br>для бизнеса<span>.</span></h1>
+          <p>Клиент подносит телефон к стикеру и&nbsp;открывает меню, страницу отзывов или&nbsp;ваш Instagram.</p>
+          <div class="actions"><a href="#order" class="button primary">Рассчитать стоимость <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="movie" aria-label="Смотреть пример" data-play href="./onetap-demo.mp4"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></i><span>Смотреть пример</span><span class="short">Видео</span></a></div>
+        </div>
+        <div class="product">
+          <img class="backup" src="./assets/hero.jpg" alt="Телефон над чёрным стикером onetap.by" width="1536" height="1024">
+          <div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
+          <canvas id="model" role="img" aria-label="Вращающаяся 3D-модель NFC-стикера OneTap"></canvas>
+          <div class="control"><button aria-label="Приостановить вращение" type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M8 5v14m8-14v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button></div>
+        </div>
       </div>
     </section>
-
-    <section class="solutions section" id="solutions">
-      <div class="section-heading">
-        <div><p class="eyebrow"><span></span> Что можно сделать</p><h2>Один стикер.<br>Много сценариев</h2></div>
-        <p>Программируем NFC-метку под вашу задачу. Клиенту достаточно поднести телефон — нужное действие откроется автоматически.</p>
-      </div>
-      <div class="solutions-list">
-        <article class="solution-card">
-          <div class="solution-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
-          </div>
-          <div class="solution-copy"><h3>Для отзывов</h3><p>Ведут клиента прямо на страницу отзыва в Яндекс Картах</p></div>
-        </article>
-        <article class="solution-card">
-          <div class="solution-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M16 16l4-4M16 12h4v4"/></svg>
-          </div>
-          <div class="solution-copy"><h3>Для сайта</h3><p>Открывают каталог, акции, контакты или любую нужную страницу</p></div>
-        </article>
-        <article class="solution-card">
-          <div class="solution-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4.9 9.3a11 11 0 0 1 14.2 0M7.8 12.4a6.8 6.8 0 0 1 8.4 0M10.7 15.5a2.7 2.7 0 0 1 2.6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
-          </div>
-          <div class="solution-copy"><h3>Для Wi-Fi</h3><p>Подключают гостей отеля, ресторана или офиса без ввода пароля</p></div>
-        </article>
-        <article class="solution-card">
-          <div class="solution-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5.5c2.8-.7 5.5-.2 8 1.5v13c-2.5-1.7-5.2-2.2-8-1.5v-13ZM20 5.5c-2.8-.7-5.5-.2-8 1.5v13c2.5-1.7 5.2-2.2 8-1.5v-13Z"/></svg>
-          </div>
-          <div class="solution-copy"><h3>Для меню</h3><p>Открывают актуальное меню ресторана или бара сразу на телефоне гостя</p></div>
-        </article>
-        <article class="solution-card">
-          <div class="solution-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </div>
-          <div class="solution-copy"><h3>Для другой задачи</h3><p>Настроим стикер под ваш сценарий и нужное действие</p></div>
-        </article>
+    <section id="solutions" class="wrap choices">
+      <div class="topline"><h2>Что откроет стикер?</h2><p>Выберите назначение</p></div>
+      <div class="switches"><button type="button" data-choice="reviews" aria-pressed="true" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 3 6.3 6.8 1-4.9 4.7 1.2 6.9-6.1-3.3-6.1 3.3 1.2-6.9-4.9-4.7 6.8-1z"/></svg>Отзывы</button>
+      <button type="button" data-choice="menu" aria-pressed="false" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></svg>Меню</button>
+      <button type="button" data-choice="instagram" aria-pressed="false" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.5" r=".55" fill="currentColor"/></svg>Instagram</button>
+      <button type="button" data-choice="website" aria-pressed="false" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>Сайт</button>
+      <button type="button" data-choice="wifi" aria-pressed="false" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q10-8 20 0M5 12q7-6 14 0m-11 4q4-4 8 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>Wi-Fi</button>
+      <button type="button" data-choice="other" aria-pressed="false" aria-controls="example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Другое</button></div>
+      <div class="use" id="example">
+        <div class="usecopy" aria-live="polite">
+          <div data-example="reviews"><p class="kicker">У кассы</p><h3>Отзывы на картах</h3><p>Гость открывает карточку нужной точки на Яндекс Картах. Искать адрес среди филиалов не придётся.</p></div>
+          <div data-example="menu" hidden><p class="kicker">На столике</p><h3>Меню кафе</h3><p>Поднесите телефон к стикеру и откройте ссылку из уведомления. Гость видит меню по вашей ссылке.</p></div>
+          <div data-example="instagram" hidden><p class="kicker">У зеркала</p><h3>Instagram салона</h3><p>Клиент открывает ваш профиль с примерами работ и контактами. Даже длинный ник не придётся набирать вручную.</p></div>
+          <div data-example="website" hidden><p class="kicker">На упаковке</p><h3>Сайт или каталог</h3><p>Покупатель переходит прямо на страницу товара. Удобно, если хочется купить такой же подарок.</p></div>
+          <div data-example="wifi" hidden><p class="kicker">На стойке регистрации</p><h3>Гостевой Wi-Fi</h3><p>Метка хранит данные гостевой сети. Проверьте подключение на устройствах гостей — поддержка зависит от модели телефона.</p></div>
+          <div data-example="other" hidden><p class="kicker">В вашей точке</p><h3>Другая задача</h3><p>Расскажите, куда хотите направить клиента и где будет стикер. Обсудим подходящий вариант.</p></div>
+          <a class="inline" data-choose href="#order">Выбрать этот вариант <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="photo"><img src="./assets/hero.jpg" width="1536" height="1024" loading="lazy" alt="Стикер OneTap на стойке кофейни"></div>
       </div>
     </section>
-
-    <section class="why-nfc section" aria-labelledby="why-nfc-title">
-      <p class="eyebrow"><span></span> NFC или QR-код</p>
-      <h2 id="why-nfc-title">Почему NFC-стикеры удобнее QR-кодов</h2>
-      <div class="comparison-grid">
-        <article class="comparison-card comparison-card-qr">
-          <div class="comparison-header">
-            <div class="comparison-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h2v2h-2z"/></svg>
-            </div>
-            <span class="comparison-count">3 действия</span>
-          </div>
-          <h3>QR-код</h3>
-          <ol class="comparison-steps">
-            <li><span>01</span><span>Открыть камеру</span></li>
-            <li><span>02</span><span>Навести на код</span></li>
-            <li><span>03</span><span>Перейти по ссылке</span></li>
-          </ol>
-          <p class="comparison-foot">Код должен оставаться видимым для камеры.</p>
-        </article>
-        <article class="comparison-card comparison-card-nfc">
-          <div class="comparison-header">
-            <div class="comparison-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 8c2.5 2.5 2.5 5.5 0 8M8 5c4.5 4 4.5 10 0 14M12 3c6 5 6 13 0 18"/></svg>
-            </div>
-            <span class="comparison-count">2 действия</span>
-          </div>
-          <h3>OneTap NFC</h3>
-          <ol class="comparison-steps">
-            <li><span>01</span><span>Поднести телефон</span></li>
-            <li><span>02</span><span>Открыть предложенную страницу</span></li>
-          </ol>
-          <p class="comparison-foot">Без камеры и обязательного квадратного кода на стикере.</p>
-        </article>
-      </div>
-      <div class="nfc-benefits-heading">
-        <p class="eyebrow"><span></span> Что получает бизнес</p>
-        <h3>Не только меньше шагов</h3>
-      </div>
-      <ul class="nfc-benefits">
-        <li><span>01</span><strong>Без камеры и фокуса</strong><p>Гостю не нужно искать приложение и ловить код в кадре.</p></li>
-        <li><span>02</span><strong>Работает при слабом свете</strong><p>Считывание не зависит от освещения и бликов на поверхности.</p></li>
-        <li><span>03</span><strong>Больше места для бренда</strong><p>Логотип, цвет и призыв к действию вместо обязательного QR-квадрата.</p></li>
-        <li><span>04</span><strong>Ближе к нужному действию</strong><p>Переход к отзыву, меню или сайту начинается с касания.</p></li>
-      </ul>
-      <p class="comparison-summary">NFC-сценарий рассчитан на телефоны с поддержкой NFC.</p>
-    </section>
-
-    <section class="how section" id="how">
-      <div class="how-copy">
-        <p class="eyebrow"><span></span> Как это работает</p>
-        <h2>Просто поднесите телефон</h2>
-        <p>Внутри каждого стикера — NFC-метка с заданным действием. Камера, QR-код и отдельное приложение не нужны.</p>
-      </div>
-      <ol class="steps">
-        <li><span>01</span><div><b>Вы рассказываете задачу</b><small>Выбираем назначение, форму и количество</small></div></li>
-        <li><span>02</span><div><b>Мы настраиваем стикеры</b><small>Программируем метки под нужное действие</small></div></li>
-        <li><span>03</span><div><b>Клиент делает одно касание</b><small>Ссылка или Wi-Fi открываются моментально</small></div></li>
+    <section id="how" class="wrap steps">
+      <h2>Как это работает</h2>
+      <ol>
+        <li><b>01</b><h3>Выбираем задачу</h3><p>Скажите, где будет стикер и что должен увидеть клиент. Подберём размер и форму.</p></li>
+        <li><b>02</b><h3>Готовим стикеры</h3><p>Согласуем оформление и запишем на метку нужную ссылку или данные сети.</p></li>
+        <li><b>03</b><h3>Проверяем касание</h3><p>Приложите телефон с NFC к метке и нажмите на уведомление. Проверьте результат до наклеивания.</p></li>
       </ol>
     </section>
-
-    <section class="order section" id="order">
-      <div class="order-copy">
-        <p class="eyebrow"><span></span> Рассчитать заказ</p>
-        <h2>Расскажите, какие стикеры вам нужны</h2>
-        <p>Укажите примерное количество. Мы свяжемся и уточним детали.</p>
-      </div>
-      <form class="lead-form" data-form novalidate>
-        <div class="form-grid">
-          <label><span class="field-label">Telegram <span class="required">*</span></span><input name="telegram" autocomplete="username" placeholder="@username" required minlength="5"></label>
-          <label><span class="field-label">Телефон <span class="required">*</span></span><input name="phone" type="tel" autocomplete="tel" placeholder="+375 29 000-00-00" required minlength="7"></label>
-          <label><span class="field-label">Назначение <span class="required">*</span></span>
-            <select name="service" required>
-              <option value="" selected disabled>Выберите из списка</option>
-              <option value="reviews">Наклейки для отзывов</option>
-              <option value="website">Наклейки для перехода на сайт</option>
-              <option value="wifi">Наклейки для Wi-Fi</option>
-              <option value="menu">Наклейки для меню</option>
-              <option value="other">Другое</option>
-            </select>
-          </label>
-          <label><span class="field-label">Примерное количество <span class="required">*</span></span><input name="quantity" placeholder="Например, 100" required maxlength="32"></label>
+    <section id="faq" class="wrap faq">
+      <h2>Частые вопросы</h2>
+      <div><details><summary>Сколько стоит стикер?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><p>Стоимость зависит от тиража и оформления. Укажите примерное количество и назначение в заявке, чтобы мы могли рассчитать ваш заказ.</p></details>
+      <details><summary>Чем NFC отличается от QR-кода?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><p>Для QR-кода нужна камера. Для NFC поднесите совместимый телефон к метке и откройте уведомление. Можно оставить QR-код рядом как запасной способ.</p></details>
+      <details><summary>Сработает на любом телефоне?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><p>Нужен телефон с поддержкой NFC. На некоторых устройствах чтение меток включается в настройках. Для открытия сайта потребуется интернет.</p></details>
+      <details><summary>Куда наклеить стикер?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><p>Туда, где клиенту удобно поднести телефон. Например, на столик, у зеркала или рядом с кассой. Если поверхность металлическая, сообщите нам об этом до заказа.</p></details></div>
+    </section>
+    <section id="order" class="wrap order">
+      <div><p class="kicker">Заявка на расчёт</p><h2>Какие стикеры <br>вам нужны?</h2><p>Уточним детали и рассчитаем стоимость. Заявка не обязывает к покупке.</p></div>
+      <form data-form>
+        <div class="fields">
+          <label>Назначение<select required name="service"><option disabled selected value="">Выберите вариант</option><option value="reviews">Наклейки для отзывов</option><option value="menu">Меню кафе</option><option value="instagram">Instagram</option><option value="website">Сайт или каталог</option><option value="wifi">Гостевой Wi-Fi</option><option value="other">Другое</option></select></label>
+          <label>Количество, шт.<input required name="quantity" maxlength="32" placeholder="Например, 10"></label>
+          <label>Telegram<input name="telegram" required autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="33" placeholder="@username"></label>
+          <label>Телефон<input type="tel" name="phone" required autocomplete="tel" maxlength="24" placeholder="+375 29 000-00-00"></label>
         </div>
-        <label class="comment-field"><span class="field-label">Комментарий <span class="optional">необязательно</span></span><textarea name="comment" rows="3" maxlength="500" placeholder="Форма, цвет или другие детали"></textarea></label>
-        <label class="honeypot" aria-hidden="true">Компания<input name="company" tabindex="-1" autocomplete="off"></label>
-        <button class="button button-primary submit-button" type="submit">
-          <span data-submit-label>Отправить заявку</span>
-          <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-        <p class="form-privacy">Данные из заявки нужны, чтобы ответить вам. После отправки они поступят команде OneTap через Telegram. Подробнее — в <a href="./privacy.html">политике конфиденциальности</a>.</p>
-        <p class="form-status" role="status" aria-live="polite" data-status></p>
+        <label>Комментарий <small>по желанию</small><textarea name="comment" rows="2" maxlength="430" placeholder="Где будет стикер, какой нужен дизайн"></textarea></label>
+        <label hidden aria-hidden="true">Компания<input name="company" tabindex="-1" autocomplete="off"></label>
+        <label hidden class="attribution"><input type="checkbox" name="shareSource" checked> <span></span></label>
+        <button class="button primary submit" type="submit"><span data-submit-label>Отправить заявку</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <p role="status" aria-live="polite" data-status></p>
+        <p class="fine">Мы получим заявку в Telegram и свяжемся с вами. <a href="./privacy.html">Как используются данные</a></p>
       </form>
     </section>
   </main>
-
-  <footer class="footer">
+  <dialog id="film" aria-label="Как открыть Instagram салона">
+    <button class="close" type="button" aria-label="Закрыть видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <video controls playsinline preload="none" aria-label="Сценка в салоне с субтитрами"></video>
+    <p>Демонстрация с использованием ИИ</p>
+  </dialog>
+  <footer class="footer wrap">
     <a class="logo" href="#top">onetap<span>.by</span></a>
     <nav class="footer-legal" aria-label="Документы и настройки сайта">
       <a href="./privacy.html">Политика конфиденциальности</a>
       <a href="./terms.html">Условия использования</a>
       <button type="button" class="cookie-settings" data-cookie-settings aria-controls="cookie-notice" hidden>Настройки cookie</button>
     </nav>
-    <a class="footer-order" href="#order">Оставить заявку</a>
+    <a class="footer-order" href="https://www.instagram.com/onetapby/">@onetapby ↗</a>
     <div class="developer-credit">
       <span>Разработано</span>
       <a href="https://soroka-dev.github.io/" target="_blank" rel="noopener noreferrer" aria-label="SorokaDev — разработка сайтов (откроется в новой вкладке)">
