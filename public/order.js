@@ -4,6 +4,7 @@ const fields = form.elements;
 const service = fields.service;
 const buttons = [...document.querySelectorAll('[data-choice]')];
 const examples = document.querySelectorAll('[data-example]');
+const photos = document.querySelectorAll('[data-photo]');
 const statusLine = form.querySelector('[data-status]');
 const submit = form.querySelector('button[type=submit]');
 const label = submit.querySelector('span');
@@ -20,6 +21,9 @@ function choose(key) {
   if (!buttons.some(button => button.dataset.choice === key)) return;
   service.value = key;
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.choice === key));
+  for (const photo of photos) {
+    photo.setAttribute('aria-hidden', String(photo.dataset.photo !== key));
+  }
   for (const example of examples) example.hidden = example.dataset.example !== key;
 }
 for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.choice));

@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="lead-endpoint" content="https://onetap-leads-bot.soroka-development.workers.dev/api/lead">
   <title>OneTap.by — NFC-стикеры для вашего бизнеса</title>
-  <link rel="stylesheet" href="./studio.css?v=14clean" media="all">
+  <link rel="stylesheet" href="./studio.css?v=14photos" media="all">
   <script type="module" src="./analytics.js?v=14"></script>
-  <script src="./order.js?v=14clean" defer></script>
+  <script src="./order.js?v=14photos" defer></script>
   <script defer src="./sticker.js?v=14clean"></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
     <section class="intro" id="top">
       <div class="wrap stage">
         <div class="pitch">
-          <div class="kicker">Стикеры под ваш бренд</div>
+          <div class="kicker">Дизайн под вашу задачу и бренд</div>
           <h1>NFC-стикеры<br>для бизнеса<span>.</span></h1>
           <p>Клиент подносит телефон к стикеру и&nbsp;открывает меню, страницу отзывов или&nbsp;ваш Instagram.</p>
           <div class="actions"><a href="#order" class="button primary">Рассчитать стоимость <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
@@ -63,17 +63,24 @@
           <div data-example="instagram" hidden><p class="kicker">У зеркала</p><h3>Instagram салона</h3><p>Клиент открывает ваш профиль с примерами работ и контактами. Даже длинный ник не придётся набирать вручную.</p></div>
           <div data-example="website" hidden><p class="kicker">На упаковке</p><h3>Сайт или каталог</h3><p>Покупатель переходит прямо на страницу товара. Удобно, если хочется купить такой же подарок.</p></div>
           <div data-example="wifi" hidden><p class="kicker">На стойке регистрации</p><h3>Гостевой Wi-Fi</h3><p>Метка хранит данные гостевой сети. Проверьте подключение на устройствах гостей — поддержка зависит от модели телефона.</p></div>
-          <div data-example="other" hidden><p class="kicker">В вашей точке</p><h3>Другая задача</h3><p>Расскажите, куда хотите направить клиента и где будет стикер. Обсудим подходящий вариант.</p></div>
+          <div data-example="other" hidden><p class="kicker">В вашей точке</p><h3>Другая задача</h3><p>Например, стикер на обложке пластинки может открыть трек. Расскажите, что хотите показать своим клиентам.</p></div>
           <a class="inline" data-choose href="#order">Выбрать этот вариант <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
         </div>
-        <div class="photo"><img src="./assets/hero.jpg" width="1536" height="1024" loading="lazy" alt="Стикер OneTap на стойке кофейни"></div>
+        <div class="photo">
+          <img data-photo="reviews" src="./assets/hero.jpg" width="1536" height="1024" loading="lazy" alt="Телефон над стикером OneTap на стойке кофейни">
+          <img data-photo="menu" aria-hidden="true" src="./solution-menu.jpg" width="1152" height="768" loading="lazy" fetchpriority="low" alt="Стикер на столике рядом с телефоном, на котором открыто меню кафе">
+          <img data-photo="instagram" aria-hidden="true" src="./solution-instagram.jpg" width="1152" height="768" loading="lazy" fetchpriority="low" alt="Стикер на зеркале и профиль салона в Instagram на экране телефона">
+          <img data-photo="website" aria-hidden="true" src="./solution-website.jpg" width="1152" height="768" loading="lazy" fetchpriority="low" alt="Стикер для перехода в каталог на подарочной коробке">
+          <img data-photo="wifi" aria-hidden="true" src="./solution-wifi.jpg" width="1152" height="768" loading="lazy" fetchpriority="low" alt="Табличка со стикером гостевого Wi-Fi на стойке отеля">
+          <img data-photo="other" aria-hidden="true" src="./solution-other.jpg" width="1152" height="768" loading="lazy" fetchpriority="low" alt="Стикер для прослушивания трека на обложке виниловой пластинки">
+        </div>
       </div>
     </section>
     <section id="how" class="wrap steps">
       <h2>Как это работает</h2>
       <ol>
         <li><b>01</b><h3>Выбираем задачу</h3><p>Скажите, где будет стикер и что должен увидеть клиент. Подберём размер и форму.</p></li>
-        <li><b>02</b><h3>Готовим стикеры</h3><p>Согласуем оформление и запишем на метку нужную ссылку или данные сети.</p></li>
+        <li><b>02</b><h3>Создаём дизайн</h3><p>Подберём цвета в стиле вашего бренда и напишем, что откроется при касании. Согласуем макет и настроим метку.</p></li>
         <li><b>03</b><h3>Проверяем касание</h3><p>Приложите телефон с NFC к метке и нажмите на уведомление. Проверьте результат до наклеивания.</p></li>
       </ol>
     </section>
