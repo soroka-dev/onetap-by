@@ -2,7 +2,6 @@
 (() => {
   const canvas = document.querySelector('#model');
   const area = canvas.parentElement;
-  const control = document.querySelector('#pause');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl', {alpha:true, antialias:true, powerPreference:'low-power'});
   if (!gl) return;
@@ -135,7 +134,6 @@
   let frame = 0;
   let previous = null;
   let elapsed = 0;
-  let paused = reduced.matches;
   let visible = true;
 
   function request() {
@@ -146,6 +144,8 @@
 
   function draw(now) {
     frame = 0;
+    const paused = reduced.matches;
+    if (paused) elapsed = 0;
     if (paused || !visible || document.hidden) previous = null;
     if (previous !== null) elapsed = (elapsed + Math.min(now - previous, 64)) % periodMs;
     previous = paused ? null : now;
@@ -168,14 +168,6 @@
     request();
   }
 
-  function pause(state) {
-    paused = state;
-    previous = null;
-    control.classList.toggle('still', paused);
-    control.setAttribute('aria-label', paused ? 'Включить вращение' : 'Приостановить вращение');
-    request();
-  }
-
   function syncVisibility() {
     previous = null;
     if (!visible || document.hidden) {
@@ -184,8 +176,7 @@
     } else request();
   }
 
-  control.onclick = () => pause(!paused);
-  reduced.addEventListener('change', () => pause(reduced.matches));
+  reduced.addEventListener('change', syncVisibility);
   canvas.addEventListener('webglcontextlost', () => {
     area.classList.remove('live');
     cancelAnimationFrame(frame);
@@ -199,5 +190,4 @@
   document.addEventListener('visibilitychange', syncVisibility);
   area.classList.add('live');
   resize();
-  pause(paused);
 })();

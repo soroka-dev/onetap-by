@@ -19,10 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="lead-endpoint" content="https://onetap-leads-bot.soroka-development.workers.dev/api/lead">
   <title>OneTap.by — NFC-стикеры для вашего бизнеса</title>
-  <link rel="stylesheet" href="./studio.css?v=14spin" media="all">
+  <link rel="stylesheet" href="./studio.css?v=14clean" media="all">
   <script type="module" src="./analytics.js?v=14"></script>
-  <script src="./order.js?v=14" defer></script>
-  <script defer src="./sticker.js?v=14spin"></script>
+  <script src="./order.js?v=14clean" defer></script>
+  <script defer src="./sticker.js?v=14clean"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -39,13 +39,12 @@
           <h1>NFC-стикеры<br>для бизнеса<span>.</span></h1>
           <p>Клиент подносит телефон к стикеру и&nbsp;открывает меню, страницу отзывов или&nbsp;ваш Instagram.</p>
           <div class="actions"><a href="#order" class="button primary">Рассчитать стоимость <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-          <a class="movie" aria-label="Смотреть пример" data-play href="./onetap-demo.mp4"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></i><span>Смотреть пример</span><span class="short">Видео</span></a></div>
+          </div>
         </div>
         <div class="product">
           <img class="backup" src="./assets/hero.jpg" alt="Телефон над чёрным стикером onetap.by" width="1536" height="1024">
           <div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
           <canvas id="model" role="img" aria-label="Вращающаяся 3D-модель NFC-стикера OneTap"></canvas>
-          <div class="control"><button aria-label="Приостановить вращение" type="button" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M8 5v14m8-14v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button></div>
         </div>
       </div>
     </section>
@@ -103,11 +102,6 @@
       </form>
     </section>
   </main>
-  <dialog id="film" aria-label="Как открыть Instagram салона">
-    <button class="close" type="button" aria-label="Закрыть видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
-    <video controls playsinline preload="none" aria-label="Сценка в салоне с субтитрами"></video>
-    <p>Демонстрация с использованием ИИ</p>
-  </dialog>
   <footer class="footer wrap">
     <a class="logo" href="#top">onetap<span>.by</span></a>
     <nav class="footer-legal" aria-label="Документы и настройки сайта">

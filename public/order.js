@@ -30,25 +30,6 @@ document.querySelector('[data-choose]').addEventListener('click', () => {
 choose(params.get('service'));
 window.addEventListener('pageshow', () => { if (service.value) choose(service.value); });
 
-const film = document.querySelector('#film');
-const video = film.querySelector('video');
-document.querySelector('[data-play]').addEventListener('click', event => {
-  if (!film.showModal) return;
-  event.preventDefault();
-  video.src = event.currentTarget.href;
-  film.showModal();
-  video.play().catch(() => { /* Keep native controls available if autoplay is blocked. */ });
-});
-film.querySelector('button').addEventListener('click', () => film.close());
-film.addEventListener('click', event => {
-  if (event.target === film) film.close();
-});
-film.addEventListener('close', () => {
-  video.pause();
-  video.removeAttribute('src');
-  video.load();
-});
-
 function showStatus(message, type) {
   statusLine.textContent = message;
   statusLine.className = type;
