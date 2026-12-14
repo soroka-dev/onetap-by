@@ -18,6 +18,10 @@ if (source) {
   sourceLabel.querySelector('span').textContent = 'Указать в заявке, что я из ' + source;
 }
 function choose(key) {
+  if (key === 'other') {
+    service.value = key;
+    return;
+  }
   if (!buttons.some(button => button.dataset.choice === key)) return;
   service.value = key;
   for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.choice === key));
@@ -60,9 +64,9 @@ form.addEventListener('submit', async event => {
   const notes = [];
   if (source && fields.shareSource.checked) notes.push('Источник — ' + source);
   delete data.shareSource;
-  if (data.service === 'instagram') {
+  if (data.service === 'instagram' || data.service === 'booking') {
+    notes.push(data.service === 'instagram' ? 'Переход в Instagram' : 'Онлайн-запись');
     data.service = 'other';
-    notes.push('Переход в Instagram');
   }
   data.comment = [...notes, data.comment.trim()].filter(Boolean).join('\n');
   submit.disabled = true;
