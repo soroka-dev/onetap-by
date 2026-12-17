@@ -88,7 +88,9 @@ function restoreOrder() {
 const requested = params.get('service');
 if (params.get('product') === 'stand' || location.hash === '#stands') {
   setProduct('stand');
-  if ([...standDesign.options].some(option => option.value === requested)) standDesign.value = requested;
+  // Older stand links for "reviews" now open the black and ivory design.
+  const design = requested === 'reviews' ? 'contrast' : requested;
+  if ([...standDesign.options].some(option => option.value === design)) standDesign.value = design;
 } else {
   choose(requested);
 }

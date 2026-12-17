@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="2700" height="1500" viewBox="0 0 1800 1000">
+  <title>OneTap — оформление деревянных NFC-табличек</title>
+  <defs>
+    <linearGradient id="ivory" x2=".95" y2=".36">
+      <stop stop-color="#fff5e8"/><stop offset="1" stop-color="#eddbc5"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".2" y1="0" x2=".85" y2="1">
+      <stop stop-color="#191817"/><stop offset=".6" stop-color="#0b0b0c"/><stop offset="1" stop-color="#171615"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" y1="0" x2=".26" y2="1">
+      <stop stop-color="#955117"/><stop offset=".13" stop-color="#ffd786"/>
+      <stop offset=".26" stop-color="#ba701e"/><stop offset=".45" stop-color="#ffe2a1"/>
+      <stop offset=".55" stop-color="#d4922d"/><stop offset=".74" stop-color="#b36916"/>
+      <stop offset=".91" stop-color="#ffdc84"/><stop offset="1" stop-color="#aa5e13"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f8c46b"/><stop offset="1" stop-color="#be7520"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Helvetica Neue", Arial, sans-serif; fill:#101010 }
+      .title { font-weight:700; font-size:79px; letter-spacing:-3px }
+      .note { font-weight:400; font-size:31px; letter-spacing:-.7px }
+      .outline { fill:none; stroke:#efba61; stroke-width:7; stroke-linejoin:round; stroke-linecap:round }
+    </style>
+    <g id="face">
+      <rect width="900" height="500" fill="url(#ink)"/>
+      <path d="M0 0H415C625 185 313 345 439 500H0Z" fill="url(#ivory)"/>
+      <path d="M411 0C611 185 289 354 379 500H448C305 331 638 181 448 0Z" fill="url(#foil)"/>
+      <path d="M411 0C611 185 289 354 379 500" fill="none" stroke="#ffe2a9" stroke-width="2"/>
+      <path d="M448 500C305 331 638 181 448 0" fill="none" stroke="#ffdb86" stroke-width="1.5"/>
+      <path d="M80 417L59 396C41 376 65 358 80 375C95 358 119 376 101 396Z" fill="url(#gold)"/>
+      <g class="outline">
+        <path d="M713 125V110A31 31 0 0 0 682 79H611A31 31 0 0 0 580 110V208A31 31 0 0 0 611 239H669Q686 239 693 227M713 145V186"/>
+        <path d="M636 114Q597 157 636 200M651 129Q626 157 651 185M666 143Q654 157 666 171"/>
+        <path d="M732 212L695 160C685 145 665 158 674 172L695 204C686 230 701 259 732 266L746 283L781 258L765 233Q762 212 746 197L714 168"/>
+      </g>
+      <text x="672" y="328" text-anchor="middle" style="fill:#fffaf4;font-size:35px;font-weight:500;letter-spacing:-.75px">Приложите телефон</text>
+    </g>
+  </defs>
+
+  <g>
+    <use xlink:href="#face"/>
+    <text class="title" x="52" y="145">Оставьте<tspan x="52" dy="79">отзыв</tspan></text>
+    <text class="note" x="55" y="283">Помогите нам<tspan x="55" dy="38">стать лучше</tspan></text>
+    <path d="M672 448C666 429 637 410 637 389A35 35 0 1 1 707 389C707 410 678 429 672 448Z" fill="#f32b15"/>
+    <circle cx="672" cy="388" r="13" fill="#fff"/>
+  </g>
+  <g transform="translate(900 0)">
+    <use xlink:href="#face"/>
+    <text class="title" x="52" y="145">Наше<tspan x="52" dy="79">меню</tspan></text>
+    <text class="note" x="55" y="283">Выберите блюда<tspan x="55" dy="38">и напитки</tspan></text>
+    <g class="outline" stroke-width="6">
+      <path d="M619 418H725M628 418A44 44 0 0 1 716 418M672 374V361M664 361H680M629 432H715"/>
+      <path d="M647 401Q651 393 659 390"/>
+    </g>
+  </g>
+  <g transform="translate(0 500)">
+    <use xlink:href="#face"/>
+    <text class="title" x="52" y="145">Наши<tspan x="52" dy="79">соцсети</tspan></text>
+    <text class="note" x="55" y="283">Новости, акции<tspan x="55" dy="38">и события</tspan></text>
+    <g class="outline">
+      <rect x="583" y="361" width="70" height="70" rx="20"/>
+      <circle cx="618" cy="396" r="16"/>
+    </g>
+    <circle cx="639" cy="375" r="4.6" fill="#efba61"/>
+    <path fill="#efba61" d="M681 393L750 365Q760 361 758 373L747 427Q746 436 737 431L714 414Q710 411 715 406L739 382Q741 378 737 380L701 402Q698 404 692 402L681 399Q674 396 681 393Z"/>
+  </g>
+  <g transform="translate(900 500)">
+    <use xlink:href="#face"/>
+    <text class="title" x="52" y="145">Акции<tspan x="52" dy="79">и новости</tspan></text>
+    <text class="note" x="55" y="283">Узнайте, что нового<tspan x="55" dy="38">у нас сегодня</tspan></text>
+    <g class="outline">
+      <path d="M633 396V435H711V396M672 379V435M672 379C663 351 640 348 643 366Q646 379 672 379C681 351 704 348 701 366Q698 379 672 379Z"/>
+      <rect x="627" y="379" width="90" height="17" rx="4"/>
+    </g>
+  </g>
+</svg>

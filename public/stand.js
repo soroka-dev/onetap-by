@@ -5,15 +5,9 @@ const still = viewer.querySelector('.stand-still');
 const controls = viewer.querySelector('.turns');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Corners of the inserts in the two original 1536 × 1024 photographs.
-// Sample only the print. The wooden frame and base have their own geometry.
-const prints = {
-  reviews:  [112, 55, 650, 66, 112, 343, 650, 366],
-  contrast: [249, 137, 1207, 195, 249, 663, 1207, 754],
-  menu:     [877, 55, 1418, 66, 877, 343, 1418, 366],
-  social:   [112, 567, 650, 578, 112, 855, 650, 878],
-  promo:    [877, 567, 1418, 578, 877, 855, 1418, 878]
-};
+// Each quarter of the SVG is a flat, orthographic 90 × 50 mm design.
+const prints = { contrast: [0,0], menu: [1,0], social: [0,1], promo: [1,1] };
+const restAngle = -.18;
 
 const vertex = `
   attribute vec3 position;
@@ -32,7 +26,7 @@ const vertex = `
     kind = material;
     point = pitch * yaw * (position - vec3(0.,32.,0.));
     N = pitch * yaw * normal;
-    float w = 1. - point.z / 330.;
+    float w = 1. - point.z / 520.;
     gl_Position = vec4(point.xy * scale + vec2(0.,.14*w), -point.z / 220., w);
   }`;
 
@@ -40,33 +34,33 @@ const fragment = `
   precision highp float;
   varying vec3 point, local, N;
   varying float kind;
-  uniform sampler2D series, contrast;
-  uniform vec4 topEdge, bottomEdge;
-  uniform bool darkPrint;
+  uniform sampler2D art, grain;
+  uniform vec2 quadrant;
 
   vec3 artwork() {
-    vec2 uv = clamp(vec2(local.x / 90. + .5, (36.5 - local.y) / 50. + .5), 0., 1.);
-    vec4 edge = mix(topEdge, bottomEdge, uv.y);
-    vec2 p = mix(edge.xy, edge.zw, uv.x) / vec2(1536.,1024.);
-    return darkPrint ? texture2D(contrast, p).rgb : texture2D(series, p).rgb;
+    vec2 uv = vec2(local.x / 90. + .5, (36.5 - local.y) / 50. + .5);
+    return texture2D(art, (quadrant + clamp(uv,.004,.996)) * .5, -.8).rgb;
+  }
+
+  float noiseAt(vec2 xy) {
+    return texture2D(grain,xy / 256.).r - .5;
   }
 
   vec3 timber() {
-    // The varnished grain comes from the actual plinth in the supplied image.
-    vec2 grain = vec2(local.x + .57*local.z, local.y + .28*local.z);
-    if (kind < 1.5) {
-      grain = vec2(local.x*.95 + local.z*.31, local.y + local.z*.45);
-    }
-    float x = grain.x / 110. + .5 + .025*sin(grain.y*.23);
-    float y = grain.y + 1.3*sin(.07*grain.x + .046*grain.y) + .21*sin(.31*grain.x);
-    // Offset successive strips along the grain to avoid a repeating knot pattern.
-    float v = 1. - abs(mod(y / 10.3 + .32, 2.) - 1.);
-    float u = .35 + .25*x + .04*sin(y*.16);
-    vec3 wood = texture2D(contrast, vec2(u, .822 + .051*v + .056*(u-.48))).rgb;
-    float t = 1. - abs(mod((y + grain.x*.08) / 6.7, 2.) - 1.);
-    vec3 fine = texture2D(contrast, vec2(.37 + .225*x, .821 + .054*t)).rgb;
-    float warm = .99 + .04 * sin(.62*y + .025*grain.x);
-    return mix(wood,fine,.34) * vec3(1.09,1.14,1.21) * warm;
+    // Layer fine fibres over growth rings in local millimetres. Using the
+    // same volume for the sides and faces keeps the grain continuous.
+    vec3 p = local;
+    if (kind < 1.5) p += vec3(-12.,28.,-16.);
+    float y = p.y + .025*p.x + .26*sin(.11*p.x + .12*p.z);
+    float z = p.z + .032*p.x + .57*sin(.07*p.x + .06*p.y);
+    float r = length(vec2(y+24.,z+19.));
+    float layer = r + .62*noiseAt(vec2(p.x*.045,r*.26)) + .07*noiseAt(vec2(p.x*.2,r*1.6));
+    float fibres = noiseAt(vec2(p.x*.27,layer*5.2));
+    float veins = noiseAt(vec2(p.x*.062,layer*1.05));
+    float band = smoothstep(.49,1.,sin(layer*3.3 + veins*1.5));
+    float speckle = noiseAt(vec2(p.x+.7*z,p.y+.5*z)*7.);
+    float shade = .11*fibres + .085*veins - .038*band + .05*speckle;
+    return vec3(.805,.599,.409) + vec3(.82,1.,1.)*shade;
   }
 
   void main() {
@@ -74,13 +68,13 @@ const fragment = `
       float d = length(local.xz);
       float contact = 1. - smoothstep(28.,33.,d);
       float penumbra = exp(-.0019*pow(max(d-24.,0.),2.));
-      float shadowDistance = length((local.xz-vec2(8.,-6.))*vec2(.8,1.5));
+      float shadowDistance = length((vec2(point.x,point.z+4.9)-vec2(8.,-6.))*vec2(.8,1.5));
       float a = .55*contact + .32*penumbra + .18*exp(-.00065*shadowDistance*shadowDistance);
-      gl_FragColor = vec4(.19,.095,.025,clamp(a,0.,.93));
+      gl_FragColor = vec4(.012,.009,.006,clamp(1.15*a,0.,.96));
       return;
     }
     vec3 n = normalize(N);
-    vec3 eye = normalize(vec3(0.,0.,330.) - point);
+    vec3 eye = normalize(vec3(0.,0.,520.) - point);
     vec3 light = normalize(vec3(-.6,.88,.68));
     vec3 halfway = normalize(light + eye);
     float diffuse = max(dot(n, light),0.);
@@ -89,14 +83,19 @@ const fragment = `
     if (kind > 2.5) {
       color = artwork() * (.93 + .1*diffuse);
       vec3 r = reflect(-eye,n);
-      float gloss = smoothstep(.44,.55,r.y - .15*r.x) * (1.-smoothstep(.59,.9,r.y - .15*r.x));
-      color += vec3(.99,.97,.94) * (.13*gloss + .42*pow(edge,3.) + .3*pow(max(dot(n,halfway),0.),110.));
+      float gloss = smoothstep(.43,.57,r.y - .13*r.x) * (1.-smoothstep(.6,.9,r.y - .13*r.x));
+      float border = smoothstep(.86,.99,abs(r.x)) * .16;
+      // A soft strip light grazing the upper resin bevel.
+      float strip = smoothstep(.32,.43,r.y)*(1.-smoothstep(.48,.57,r.y));
+      border += strip*(.12+.05*r.x);
+      color += vec3(.99,.97,.94) * (border + .16*gloss + .52*pow(edge,3.) + .3*pow(max(dot(n,halfway),0.),110.));
     } else {
       float ao = kind < 1.5 ? smoothstep(0.,5.,local.y)*.18+.82 : 1.;
       if (kind < 1.5 && local.y>9.) ao *= .68+.32*smoothstep(4.,12.,abs(local.z));
-      if (kind > 1.5 && local.y<13. && abs(local.x)<30.) ao *= .68+.32*smoothstep(9.5,13.,local.y);
-      color = timber()*(.65 + .58*diffuse + .06*n.y)*ao;
-      color += vec3(1.,.88,.75) * (.24*pow(max(dot(n,halfway),0.),36.) + .09*pow(edge,3.));
+      if (kind > 1.5) ao *= 1. - .32*(1.-smoothstep(9.5,13.,local.y))*(1.-smoothstep(26.,32.,abs(local.x)));
+      float rim = max(dot(n,normalize(vec3(.8,.6,-.4))),0.);
+      color = timber()*(.59 + .63*diffuse + .035*n.y + .115*rim)*ao;
+      color += vec3(1.,.88,.75) * (.14*pow(max(dot(n,halfway),0.),32.) + .09*pow(edge,3.));
     }
     gl_FragColor = vec4(color,1.);
   }`;
@@ -163,7 +162,7 @@ function geometry() {
   return new Float32Array(vertices);
 }
 
-function renderer(gl, images) {
+function renderer(gl, image) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const shader = gl.createShader(type);
@@ -185,26 +184,36 @@ function renderer(gl, images) {
     gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
   }
   const uniform=name=>gl.getUniformLocation(program,name);
-  images.forEach((img,i) => {
-    gl.activeTexture(gl.TEXTURE0+i);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    gl.uniform1i(uniform(i?'contrast':'series'),i);
-  });
-  const angle=uniform('angle'), scale=uniform('scale');
-  const top=uniform('topEdge'), bottom=uniform('bottomEdge'), dark=uniform('darkPrint');
+  // Power-of-two textures let WebGL 1 filter tiny type at oblique angles.
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  sheet.getContext('2d').drawImage(image, 0, 0, sheet.width, sheet.height);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.uniform1i(uniform('art'),0);
+
+  const noise = new Uint8Array(256*256);
+  let seed = 193;
+  for (let i=0; i<noise.length; i++) {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    noise[i] = seed >>> 24;
+  }
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,noise);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.uniform1i(uniform('grain'),1);
+
+  const angle=uniform('angle'), scale=uniform('scale'), quadrant=uniform('quadrant');
   gl.enable(gl.DEPTH_TEST);
   return (yaw) => {
-    const points=prints[viewer.dataset.face];
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform1i(dark,viewer.dataset.face==='contrast');
-    gl.uniform4f(top,...points.slice(0,4));
-    gl.uniform4f(bottom,...points.slice(4));
-    gl.uniform2f(angle,yaw,.155);
+    gl.uniform2fv(quadrant,prints[viewer.dataset.face]);
+    gl.uniform2f(angle,yaw,.145);
     const unit=Math.min(canvas.width/119,canvas.height/107);
     gl.uniform2f(scale,2*unit/canvas.width,2*unit/canvas.height);
     gl.drawArrays(gl.TRIANGLES,0,values.length/7);
@@ -213,8 +222,8 @@ function renderer(gl, images) {
 
 function enableControls(draw) {
   const turn = 2*Math.PI;
-  let yaw = reduced.matches ? -.28 : -.72;
-  let target = -.28;
+  let yaw = reduced.matches ? restAngle : -.65;
+  let target = restAngle;
   let frame = 0, last = 0, pointer = null;
 
   function paint(now) {
@@ -256,11 +265,11 @@ function enableControls(draw) {
   });
   canvas.addEventListener('lostpointercapture',()=>{pointer=null});
   viewer.addEventListener('designchange',()=>{
-    target = Math.round(yaw/turn)*turn - .28;
+    target = Math.round(yaw/turn)*turn + restAngle;
     request();
   });
   const resize = () => {
-    const ratio = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2, 1350/viewer.clientWidth);
+    const ratio = Math.min(2, 1350/Math.max(1,viewer.clientWidth));
     canvas.width = Math.round(viewer.clientWidth*ratio);
     canvas.height = Math.round(viewer.clientHeight*ratio);
     request();
@@ -272,13 +281,10 @@ function enableControls(draw) {
 async function start() {
   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'low-power'});
   if (!gl) return;
-  const images=await Promise.all(['stand-series.jpg','stand-contrast.webp'].map(async file => {
-    const image=new Image();
-    image.src='./'+file;
-    await image.decode();
-    return image;
-  }));
-  let draw=renderer(gl,images);
+  const image = new Image();
+  image.src = './stand-art.svg';
+  await image.decode();
+  let draw=renderer(gl,image);
   function show(live) {
     canvas.hidden=controls.hidden=!live;
     still.hidden=live;
@@ -288,7 +294,7 @@ async function start() {
     show(false);
   });
   canvas.addEventListener('webglcontextrestored',()=>{
-    draw=renderer(gl,images);
+    draw=renderer(gl,image);
     show(true);
     viewer.dispatchEvent(new Event('designchange'));
   });
