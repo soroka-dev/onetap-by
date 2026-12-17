@@ -189,7 +189,8 @@ button:disabled{opacity:.65;cursor:progress}
 .stand-still:before{
   content:"";position:absolute;inset:3.704% 2.128%;border-radius:6.67% / 12%;
   background:url("./stand-art.svg") 0 0/200% 200% no-repeat;
-  box-shadow:0 0 0 1px #48280b,inset 0 3px 4px #ffffff73,inset 0 -4px 4px #0003
+  box-shadow:0 0 0 1px #48280b,inset 0 5px 3px #ffffff66,inset 0 -4px 4px #0003,
+    inset 3px 0 5px #ffffff60,inset -3px 0 5px #ffffff50
 }
 .stand-still:after{
   content:"";position:absolute;z-index:-1;top:99.9%;left:18%;width:64%;height:22%;

@@ -16,6 +16,7 @@ const vertex = `
   uniform vec2 angle;
   uniform vec2 scale;
   varying vec3 point, local, N;
+  varying vec3 rightAxis, upAxis, faceAxis;
   varying float kind;
 
   void main() {
@@ -25,7 +26,16 @@ const vertex = `
     local = position;
     kind = material;
     point = pitch * yaw * (position - vec3(0.,32.,0.));
-    N = pitch * yaw * normal;
+    mat3 rotation = pitch * yaw;
+    rightAxis = rotation[0];
+    upAxis = rotation[1];
+    faceAxis = rotation[2];
+    N = rotation * normal;
+    if (material > 2.5) {
+      // Continue the shallow crown into the much rounder poured edge.
+      vec2 uv = position.xy - vec2(0.,36.5);
+      N += rotation * vec3(uv*vec2(.00065,.00145),0.) * normal.z;
+    }
     float w = 1. - point.z / 520.;
     gl_Position = vec4(point.xy * scale + vec2(0.,.14*w), -point.z / 220., w);
   }`;
@@ -33,12 +43,13 @@ const vertex = `
 const fragment = `
   precision highp float;
   varying vec3 point, local, N;
+  varying vec3 rightAxis, upAxis, faceAxis;
   varying float kind;
   uniform sampler2D art, grain;
   uniform vec2 quadrant;
 
-  vec3 artwork() {
-    vec2 uv = vec2(local.x / 90. + .5, (36.5 - local.y) / 50. + .5);
+  vec3 artwork(vec2 printPoint) {
+    vec2 uv = vec2(printPoint.x / 90. + .5, (36.5 - printPoint.y) / 50. + .5);
     return texture2D(art, (quadrant + clamp(uv,.004,.996)) * .5, -.8).rgb;
   }
 
@@ -63,6 +74,54 @@ const fragment = `
     return vec3(.805,.599,.409) + vec3(.82,1.,1.)*shade;
   }
 
+  // Three fixed studio lights reflected in a clear resin dome. Intersect
+  // the reflected ray with the studio so the highlights travel over the print.
+  vec3 resin(vec3 n, vec3 eye, float diffuse) {
+    vec3 ray = reflect(-eye,n);
+    float along = dot(point,ray);
+    float travel = sqrt(along*along + 160.*160. - dot(point,point)) - along;
+    vec3 studio = (point + travel*ray) / 160.;
+    vec2 p = studio.xy + vec2(0., .54);
+    float front = smoothstep(-.05,.42,studio.z);
+
+    // Refract the view toward the print below the clear layer.
+    vec3 through = refract(-eye,n,1./1.49);
+    vec3 dir = vec3(dot(through,rightAxis), dot(through,upAxis), dot(through,faceAxis));
+    vec2 offset = dir.xy * max(local.z - 4.2,0.) / max(.62,-dir.z);
+    vec3 ink = artwork(local.xy + offset);
+    float edge = 1. - clamp(dot(n,eye),0.,1.);
+
+    // The foil catches a warmer, narrower highlight than the ink.
+    float gold = smoothstep(.24,.43,ink.r-ink.b) * smoothstep(.23,.48,ink.g);
+    float foil = p.x + .46*p.y + .22;
+    float shine = exp(-44.*foil*foil) + .6*exp(-62.*(foil-.83)*(foil-.83));
+    ink *= .92 + .12*diffuse;
+    ink += gold*front*shine*vec3(.14,.125,.095);
+    ink *= 1. - .32*smoothstep(.04,.65,edge);
+
+    // Large diffused key, a slanted window, and a narrow rim strip.
+    float top = p.y + .09*p.x;
+    float key = smoothstep(.437,.52,top) * (1.-smoothstep(.57,.71,top));
+    key *= (1.-smoothstep(.35,.91,abs(p.x+.21))) * front;
+    float x = p.x - .42*p.y + .20;
+    float window = (1.-smoothstep(.022,.067,abs(x))) * smoothstep(.13,.62,p.y) * front;
+    float glint = (1.-smoothstep(.003,.018,abs(x+.049))) * smoothstep(.32,.54,p.y) * front;
+    float fill = exp(-32.*(x-.031)*(x-.031)) * smoothstep(.04,.65,p.y) * front;
+    float side = smoothstep(.83,.94,abs(p.x)) * (1.-smoothstep(.93,1.,abs(p.x)));
+    float strip = studio.y + .1*studio.x - .09*p.x*p.x;
+    float overhead = smoothstep(.088,.15,strip) * (1.-smoothstep(.19,.28,strip)) * front;
+    float kick = smoothstep(.71,.81,-strip) * (1.-smoothstep(.81,.93,-strip));
+    float lip = smoothstep(.59,.82,abs(p.x)) * (1.-smoothstep(.83,.95,abs(p.x))) * front;
+    float rim = smoothstep(.42,.75,studio.y) + .64*smoothstep(.63,.91,-studio.y) + side;
+
+    float fresnel = .04 + .96*pow(edge,5.);
+    vec3 light = vec3(.96,.98,1.) * (key*1.35 + window*2.35 + fill*.23 + glint*1.35);
+    light += vec3(1.,.96,.89) * (rim*1.35 + overhead*6.7 + kick*3.3 + lip*1.48*smoothstep(.39,.58,abs(studio.y)));
+    light *= 1. - .68*smoothstep(.31,.77,edge);
+    vec3 linear = ink*ink*(1.-fresnel) + fresnel*(light + vec3(.035));
+    return sqrt(max(linear,vec3(0.)));
+  }
+
   void main() {
     if (kind < .5) {
       float d = length(local.xz);
@@ -81,14 +140,7 @@ const fragment = `
     float edge = 1. - max(dot(n, eye),0.);
     vec3 color;
     if (kind > 2.5) {
-      color = artwork() * (.93 + .1*diffuse);
-      vec3 r = reflect(-eye,n);
-      float gloss = smoothstep(.43,.57,r.y - .13*r.x) * (1.-smoothstep(.6,.9,r.y - .13*r.x));
-      float border = smoothstep(.86,.99,abs(r.x)) * .16;
-      // A soft strip light grazing the upper resin bevel.
-      float strip = smoothstep(.32,.43,r.y)*(1.-smoothstep(.48,.57,r.y));
-      border += strip*(.12+.05*r.x);
-      color += vec3(.99,.97,.94) * (border + .16*gloss + .52*pow(edge,3.) + .3*pow(max(dot(n,halfway),0.),110.));
+      color = resin(n,eye,diffuse);
     } else {
       float ao = kind < 1.5 ? smoothstep(0.,5.,local.y)*.18+.82 : 1.;
       if (kind < 1.5 && local.y>9.) ao *= .68+.32*smoothstep(4.,12.,abs(local.z));
@@ -153,12 +205,13 @@ function geometry() {
   cap(2,panel[0],[0,36.5,-5,0,0,-1]);
   panel.slice(1).forEach((ring,i)=>join(2,panel[i],ring));
   const insert=[
-    rectangle(90,50,6,4.2,.98,.2), rectangle(89.7,49.7,5.85,5.25,.84,.54),
-    rectangle(88.8,48.8,5.4,5.72,.38,.93), rectangle(87,47,4.5,5.96,.14,.99),
-    rectangle(83,43,3,6.07,0,1)
+    rectangle(90,50,6,4.2,1,0), rectangle(89.86,49.86,5.93,5.16,.94,.34),
+    rectangle(89.44,49.44,5.72,5.62,.73,.68), rectangle(88.66,48.66,5.33,5.94,.5,.87),
+    rectangle(87.46,47.46,4.73,6.17,.26,.97), rectangle(85.7,45.7,3.85,6.31,.1,.995),
+    rectangle(83,43,3,6.38,.035,1), rectangle(79,39,2,6.41,0,1)
   ];
   insert.slice(1).forEach((ring,i)=>join(3,insert[i],ring));
-  cap(3,insert.at(-1),[0,36.5,6.07,0,0,1]);
+  cap(3,insert.at(-1),[0,36.5,6.74,0,0,1]);
   return new Float32Array(vertices);
 }
 
@@ -222,29 +275,71 @@ function renderer(gl, image) {
 
 function enableControls(draw) {
   const turn = 2*Math.PI;
-  let yaw = reduced.matches ? restAngle : -.65;
-  let target = restAngle;
-  let frame = 0, last = 0, pointer = null;
+  const front = () => Math.round(yaw/turn)*turn;
+  const spin = controls.querySelector('[data-turn="0"]');
+  let yaw = restAngle, target = yaw;
+  let frame = 0, last = 0, pointer = null, tween = null;
+  let visible = false, presented = reduced.matches;
+  let face = viewer.dataset.face;
 
-  function paint(now) {
-    frame = 0;
-    const dt = last ? Math.min(now-last,64) : 16;
-    last = now;
-    if (reduced.matches || Math.abs(target-yaw) < .001) yaw = target;
-    else yaw += (target-yaw) * (1-Math.exp(-dt/105));
-    draw(yaw);
-    if (yaw !== target) request();
-    else last = 0;
-  }
   function request() {
-    if (!frame) frame = requestAnimationFrame(paint);
+    if (!frame && visible && !document.hidden && !canvas.hidden) {
+      frame = requestAnimationFrame(paint);
+    }
   }
-  function rotate(step) {
-    target = step ? target + step*turn/8 : Math.round(yaw/turn)*turn;
+
+  // Time-based easing keeps the same turn duration across refresh rates.
+  function moveTo(angle, duration, mode = 'step') {
+    target = angle;
+    tween = reduced.matches ? null : {from:yaw, duration, elapsed:0, mode};
+    if (!tween) yaw = target;
     request();
   }
+  function paint(now) {
+    frame = 0;
+    const dt = last ? Math.min(now-last,50) : 0;
+    last = now;
+    if (reduced.matches) {
+      tween = null;
+      yaw = target;
+    } else if (tween) {
+      tween.elapsed += dt;
+      const t = Math.min(tween.elapsed/tween.duration,1);
+      const ease = t*t*(3-2*t);
+      yaw = tween.from + (target-tween.from)*ease;
+      if (t >= 1) {
+        const returnToFace = tween.mode === 'intro';
+        tween = null;
+        yaw = target;
+        if (returnToFace) moveTo(restAngle,1750);
+      }
+    } else {
+      // Filter pointer samples on display frames and let a released drag settle.
+      yaw += (target-yaw) * (1-Math.exp(-(dt || 12)/(pointer ? 23 : 88)));
+      if (Math.abs(target-yaw)<.00015) yaw=target;
+    }
+    draw(yaw);
+    if (tween || yaw!==target) request();
+    else last=0;
+  }
+  function rotate(step) {
+    presented = true;
+    if (!step) {
+      moveTo(front(),Math.min(1100,360+Math.abs(front()-yaw)*260));
+      return;
+    }
+    const start = tween?.mode==='step' ? target : yaw;
+    const end = start+step*turn/8;
+    moveTo(end,Math.min(1200,330+Math.abs(end-yaw)*320));
+  }
   for (const button of controls.querySelectorAll('button')) {
-    button.addEventListener('click',()=>rotate(Number(button.dataset.turn)));
+    button.addEventListener('click',()=>{
+      if (button === spin && !reduced.matches && tween?.mode !== 'spin') {
+        presented = true;
+        const end = front()+turn;
+        moveTo(end,Math.round(3800*(end-yaw)/turn),'spin');
+      } else rotate(Number(button.dataset.turn));
+    });
   }
   canvas.addEventListener('keydown', event => {
     const keys = {ArrowLeft:-1, ArrowRight:1, Home:0};
@@ -255,26 +350,68 @@ function enableControls(draw) {
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button!==0) return;
     canvas.setPointerCapture(event.pointerId);
-    pointer = {id:event.pointerId,x:event.clientX,angle:yaw,width:canvas.clientWidth};
+    presented = true;
+    tween = null;
     target = yaw;
+    pointer = {id:event.pointerId,x:event.clientX,angle:yaw,width:canvas.clientWidth,
+      time:event.timeStamp,speed:0};
   });
   canvas.addEventListener('pointermove', event => {
     if (event.pointerId!==pointer?.id) return;
-    yaw = target = pointer.angle + (event.clientX-pointer.x)*turn/pointer.width;
+    const next = pointer.angle + (event.clientX-pointer.x)*turn/pointer.width;
+    const dt = Math.max(1,event.timeStamp-pointer.time);
+    pointer.speed += ((next-target)/dt-pointer.speed)*(1-Math.exp(-dt/36));
+    pointer.time = event.timeStamp;
+    target = next;
     request();
   });
-  canvas.addEventListener('lostpointercapture',()=>{pointer=null});
+  canvas.addEventListener('pointerup', event=>{
+    if (event.pointerId!==pointer?.id) return;
+    if (!reduced.matches) {
+      const speed = pointer.speed*Math.exp(-(event.timeStamp-pointer.time)/45);
+      target += Math.max(-.55,Math.min(.55,speed*64));
+    }
+    pointer=null;
+    request();
+  });
+  canvas.addEventListener('lostpointercapture',event=>{
+    if (event.pointerId===pointer?.id) pointer=null;
+  });
   viewer.addEventListener('designchange',()=>{
-    target = Math.round(yaw/turn)*turn + restAngle;
-    request();
+    if (face===viewer.dataset.face && (!presented || tween?.mode==='intro')) return;
+    face=viewer.dataset.face;
+    presented = true;
+    const end = front()+restAngle;
+    moveTo(end,Math.min(1080,350+Math.abs(end-yaw)*250));
   });
-  const resize = () => {
-    const ratio = Math.min(2, 1350/Math.max(1,viewer.clientWidth));
-    canvas.width = Math.round(viewer.clientWidth*ratio);
-    canvas.height = Math.round(viewer.clientHeight*ratio);
+
+  function resize() {
+    const width=viewer.clientWidth, height=viewer.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(2, 1350/width);
+    canvas.width = Math.round(width*ratio);
+    canvas.height = Math.round(height*ratio);
     request();
-  };
+  }
+  function sync() {
+    last=0;
+    if (!visible || document.hidden || canvas.hidden) {
+      cancelAnimationFrame(frame);
+      frame=0;
+    } else request();
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if (entry.intersectionRatio>=.38 && !presented && !reduced.matches) {
+      presented=true;
+      moveTo(.19,2100,'intro');
+    }
+    sync();
+  },{threshold:[0,.38]}).observe(viewer);
   new ResizeObserver(resize).observe(viewer);
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',sync);
+  canvas.addEventListener('webglcontextrestored',sync);
   resize();
 }
 
