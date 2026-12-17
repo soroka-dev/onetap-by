@@ -2,6 +2,10 @@
 const form = document.querySelector('[data-form]');
 const fields = form.elements;
 const service = fields.service;
+const product = fields.product;
+const standDesign = fields.standDesign;
+const designs = [...document.querySelectorAll('[data-art]')];
+const viewer = document.querySelector('[data-viewer]');
 const buttons = [...document.querySelectorAll('[data-choice]')];
 const examples = document.querySelectorAll('[data-example]');
 const photos = document.querySelectorAll('[data-photo]');
@@ -30,13 +34,70 @@ function choose(key) {
   }
   for (const example of examples) example.hidden = example.dataset.example !== key;
 }
-for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.choice));
+function setProduct(value) {
+  if (!submit.disabled) showStatus('', '');
+  product.value = value;
+  const isStand = value === 'stand';
+  service.disabled = isStand;
+  service.closest('label').hidden = isStand;
+  standDesign.disabled = !isStand;
+  standDesign.closest('label').hidden = !isStand;
+}
+
+function displayDesign(key) {
+  // A custom request or a catalog has no stock artwork to preview.
+  const selected = designs.find(button => button.dataset.art === key);
+  if (!selected) return;
+  for (const button of designs) button.setAttribute('aria-pressed', String(button === selected));
+  for (const detail of document.querySelectorAll('[data-detail]')) detail.hidden = detail.dataset.detail !== key;
+  viewer.dataset.face = key;
+  const title = 'Деревянная табличка «' + selected.getAttribute('aria-label') + '»';
+  viewer.querySelector('.stand-still').setAttribute('aria-label', title);
+  viewer.querySelector('canvas').setAttribute('aria-label', '3D-модель. ' + title);
+  viewer.dispatchEvent(new Event('designchange'));
+}
+
+function selectStand(key) {
+  setProduct('stand');
+  standDesign.value = key;
+  displayDesign(key);
+}
+for (const button of designs) {
+  button.addEventListener('click', () => selectStand(button.dataset.art));
+}
+document.querySelector('[data-order-stand]').addEventListener('click', () => selectStand(viewer.dataset.face));
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    setProduct('sticker');
+    choose(button.dataset.choice);
+  });
+}
 service.addEventListener('change', () => choose(service.value));
+standDesign.addEventListener('change', () => displayDesign(standDesign.value));
+for (const radio of product) radio.addEventListener('change', () => setProduct(product.value));
 document.querySelector('[data-choose]').addEventListener('click', () => {
+  setProduct('sticker');
   choose(document.querySelector('[data-choice][aria-pressed=true]').dataset.choice);
 });
-choose(params.get('service'));
-window.addEventListener('pageshow', () => { if (service.value) choose(service.value); });
+
+function restoreOrder() {
+  setProduct(product.value);
+  if (service.value) choose(service.value);
+  displayDesign(standDesign.value);
+}
+const requested = params.get('service');
+if (params.get('product') === 'stand' || location.hash === '#stands') {
+  setProduct('stand');
+  if ([...standDesign.options].some(option => option.value === requested)) standDesign.value = requested;
+} else {
+  choose(requested);
+}
+restoreOrder();
+window.addEventListener('pageshow', restoreOrder);
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#stands') setProduct('stand');
+  if (location.hash === '#solutions') setProduct('sticker');
+});
 
 function showStatus(message, type) {
   statusLine.textContent = message;
@@ -62,6 +123,13 @@ form.addEventListener('submit', async event => {
   const data = Object.fromEntries(new FormData(form));
   // The existing worker accepts a fixed list of services. Keep the specific request in its message.
   const notes = [];
+  if (data.product === 'stand') {
+    // The deployed worker labels every standard service as stickers.
+    data.service = 'other';
+    notes.push('Табличка из дерева · ' + standDesign.selectedOptions[0].textContent);
+  }
+  delete data.product;
+  delete data.standDesign;
   if (source && fields.shareSource.checked) notes.push('Источник — ' + source);
   delete data.shareSource;
   if (data.service === 'instagram' || data.service === 'booking') {
@@ -84,7 +152,11 @@ form.addEventListener('submit', async event => {
       showStatus(result.error || 'Не удалось отправить заявку. Проверьте поля и попробуйте ещё раз.', 'error');
       return;
     }
+    const selectedProduct = product.value;
+    const selectedDesign = standDesign.value;
     form.reset();
+    setProduct(selectedProduct);
+    standDesign.value = selectedDesign;
     showStatus('Заявка отправлена. Свяжемся с вами для уточнения деталей.', 'success');
     window.dispatchEvent(new Event('onetap:accepted'));
   } catch {
