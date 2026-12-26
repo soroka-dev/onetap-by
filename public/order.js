@@ -4,6 +4,11 @@ const fields = form.elements;
 const service = fields.service;
 const product = fields.product;
 const standDesign = fields.standDesign;
+const standForService = new Map([
+  ['reviews', 'contrast'], ['menu', 'menu'], ['instagram', 'social'],
+  ['website', 'catalog'], ['other', 'custom']
+]);
+const serviceForStand = new Map([...standForService].map(([key, design]) => [design, key]));
 const designs = [...document.querySelectorAll('[data-art]')];
 const viewer = document.querySelector('[data-viewer]');
 const buttons = [...document.querySelectorAll('[data-choice]')];
@@ -62,6 +67,21 @@ function selectStand(key) {
   standDesign.value = key;
   displayDesign(key);
 }
+
+// Transfer the customer's intent only when changing formats. A missing
+// equivalent requires a fresh choice, and switching back restores the original.
+function switchProduct(value) {
+  if (value === 'stand' && service.value) {
+    selectStand(standForService.get(service.value) ?? '');
+    return;
+  }
+  setProduct(value);
+  if (value === 'sticker' && standDesign.value) {
+    const key = serviceForStand.get(standDesign.value);
+    if (key) choose(key);
+    else service.value = '';
+  }
+}
 for (const button of designs) {
   button.addEventListener('click', () => selectStand(button.dataset.art));
 }
@@ -74,7 +94,7 @@ for (const button of buttons) {
 }
 service.addEventListener('change', () => choose(service.value));
 standDesign.addEventListener('change', () => displayDesign(standDesign.value));
-for (const radio of product) radio.addEventListener('change', () => setProduct(product.value));
+for (const radio of product) radio.addEventListener('change', () => switchProduct(product.value));
 document.querySelector('[data-choose]').addEventListener('click', () => {
   setProduct('sticker');
   choose(document.querySelector('[data-choice][aria-pressed=true]').dataset.choice);
@@ -88,17 +108,19 @@ function restoreOrder() {
 const requested = params.get('service');
 if (params.get('product') === 'stand' || location.hash === '#stands') {
   setProduct('stand');
-  // Older stand links for "reviews" now open the black and ivory design.
-  const design = requested === 'reviews' ? 'contrast' : requested;
-  if ([...standDesign.options].some(option => option.value === design)) standDesign.value = design;
+  if (requested) {
+    choose(requested);
+    standDesign.value = standForService.get(requested) ?? requested;
+    if (!standDesign.value) standDesign.value = '';
+  }
 } else {
-  choose(requested);
+  choose(serviceForStand.get(requested) ?? requested);
 }
 restoreOrder();
 window.addEventListener('pageshow', restoreOrder);
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#stands') setProduct('stand');
-  if (location.hash === '#solutions') setProduct('sticker');
+  if (location.hash === '#stands' && product.value !== 'stand') switchProduct('stand');
+  if (location.hash === '#solutions' && product.value !== 'sticker') switchProduct('sticker');
 });
 
 function showStatus(message, type) {
@@ -156,9 +178,11 @@ form.addEventListener('submit', async event => {
     }
     const selectedProduct = product.value;
     const selectedDesign = standDesign.value;
+    const selectedService = service.value;
     form.reset();
     setProduct(selectedProduct);
     standDesign.value = selectedDesign;
+    service.value = selectedService;
     showStatus('Заявка отправлена. Свяжемся с вами для уточнения деталей.', 'success');
     window.dispatchEvent(new Event('onetap:accepted'));
   } catch {

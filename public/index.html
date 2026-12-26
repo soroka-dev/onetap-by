@@ -21,7 +21,7 @@
   <title>OneTap.by — NFC-стикеры и деревянные NFC-таблички для бизнеса</title>
   <link rel="stylesheet" href="./studio.css?v=17gloss" media="all">
   <script type="module" src="./analytics.js?v=14"></script>
-  <script src="./order.js?v=17noir" defer></script>
+  <script src="./order.js?v=27intent" defer></script>
   <script defer src="./sticker.js?v=14clean"></script>
   <script type="module" src="./stand.js?v=17gloss"></script>
 </head>
@@ -138,7 +138,8 @@
         <div class="fields">
           <label data-for="sticker">Назначение<select required name="service"><option disabled selected value="">Выберите вариант</option><option value="reviews">Наклейки для отзывов</option><option value="menu">Меню кафе</option><option value="instagram">Instagram</option><option value="website">Сайт или каталог</option><option value="wifi">Гостевой Wi-Fi</option><option value="booking">Онлайн-запись</option><option value="other">Другое</option></select></label>
           <label data-for="stand" hidden>Оформление<select name="standDesign" required disabled>
-            <option value="contrast">Отзывы на картах</option>
+            <option disabled value="">Выберите вариант</option>
+            <option selected value="contrast">Отзывы на картах</option>
             <option value="menu">Меню</option>
             <option value="social">Соцсети</option>
             <option value="promo">Акции и новости</option>
